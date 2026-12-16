@@ -262,9 +262,9 @@ export class Feed {
   // Step the type size down only if this card would not fit this screen.
   fit(item) {
     const { classList } = item.el;
-    classList.remove('tight', 'tighter');
+    classList.remove('tight', 'tighter', 'tightest');
     const over = () => [...item.el.querySelectorAll('.card-inner, .face')].some((n) => n.scrollHeight > n.clientHeight + 1);
-    for (const step of ['tight', 'tighter']) {
+    for (const step of ['tight', 'tighter', 'tightest']) {
       if (!over()) return;
       classList.add(step);
     }

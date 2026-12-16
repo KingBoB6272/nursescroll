@@ -14,6 +14,8 @@ It comes with 558 cards covering reading, math, science, and English and languag
 
 On top of those, there are flashcards, quick facts and medical word parts.
 
+The tabs above the cards pick what you study: **All**, **Reading**, **Math**, **Science** or **English**. Your streak, XP and daily goal count cards from any of them. To leave out part of a section, such as chemistry, switch it off in **Topics**.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org). There is nothing to install or build. In this folder, run:

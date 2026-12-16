@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { newStat, pickNext, recordAnswer, recordView, reservedSlots, returnSlot, WAIT } from '../js/scheduler.js';
 
 const DAY = 86_400_000;
@@ -123,4 +124,17 @@ test('every card in a big deck is reached', () => {
   const pool = deck(340);
   const { shown } = play({ pool, steps: 900, answer: (_, rng) => rng() > 0.2 });
   assert.equal(new Set(shown.map((c) => c.id)).size, 340);
+});
+
+test('studying one section at a time stays varied, and missed cards still return 5-10 later', () => {
+  const { topics, cards } = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
+  assert.deepEqual(topics.map((t) => t.name), ['Reading', 'Math', 'Science', 'English']);
+  for (const { id } of topics) {
+    const pool = cards.filter((c) => c.topic === id);
+    for (let seed = 1; seed <= 5; seed++) {
+      const result = play({ pool, steps: 400, seed, answer: (_, rng) => rng() > 0.25 });
+      assert.ok(longestRun(result.shown) <= 2, `${id}: run of ${longestRun(result.shown)}`);
+      assert.ok(gaps(result).every((g) => g >= 5 && g <= 10), `${id}: ${gaps(result).filter((g) => g < 5 || g > 10)}`);
+    }
+  }
 });

@@ -7,7 +7,7 @@ import { progress } from '../store.js';
 const ENOUGH = 5;   // answers needed before a topic can be called weak
 const STRONG = 90;  // at or above this accuracy a topic is not listed as weak
 
-// [{id, name, topicId, answered, accuracy}] for every subtopic
+// [{id, name, topicId, answered, right, accuracy}] for every subtopic
 export function topicAccuracy() {
   const tally = new Map();
   for (const card of allCards()) {
@@ -21,10 +21,11 @@ export function topicAccuracy() {
   return allTopics().flatMap((topic) => topic.subtopics.map((s) => {
     const { right = 0, wrong = 0 } = tally.get(s.id) ?? {};
     const answered = right + wrong;
-    return { id: s.id, name: s.name, topicId: topic.id, topicName: topic.name, answered, accuracy: answered ? Math.round((right / answered) * 100) : null };
+    return { id: s.id, name: s.name, topicId: topic.id, topicName: topic.name, answered, right, accuracy: answered ? Math.round((right / answered) * 100) : null };
   }));
 }
 
+const sum = (rows, key) => rows.reduce((total, r) => total + r[key], 0);
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 export function renderStats(root) {
@@ -59,9 +60,13 @@ export function renderStats(root) {
 
     el('section', { class: 'panel' },
       el('div', { class: 'panel-head' }, el('h2', {}, 'Accuracy by topic')),
-      allTopics().map((t) => el('div', { class: 'pad' },
-        el('h3', {}, t.name),
-        rows.filter((r) => r.topicId === t.id).map((r) => meter(r))))),
+      allTopics().map((t) => {
+        const mine = rows.filter((r) => r.topicId === t.id);
+        const answered = sum(mine, 'answered');
+        return el('div', { class: 'pad' },
+          el('h3', {}, t.name, answered > 0 && el('span', {}, `${Math.round((sum(mine, 'right') / answered) * 100)}%`)),
+          mine.map((r) => meter(r)));
+      })),
   );
 }
 

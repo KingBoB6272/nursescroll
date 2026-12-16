@@ -1,13 +1,13 @@
 import { burst, celebrate, centerOf, pop } from './celebrate.js';
 import { chestBox, lootPanel } from './chest.js';
-import { activeCards, loadDeck, placeName } from './deck.js';
+import { activeCards, loadDeck, placeName, sectionCards, sectionName, sections } from './deck.js';
 import { el, toast } from './dom.js';
 import { gradeTest } from './exam.js';
 import { Feed } from './feed.js';
 import { levelFor, openChest, QUEST_XP, questEvent, questText, rankFor, rollQuests, scoreAnswer, SKINS } from './game.js';
 import { newStat, pickNext, recordAnswer, recordTestAnswer, recordView, reservedSlots, returnSlot } from './scheduler.js';
 import { sound } from './sound.js';
-import { custom, progress, saveProgress, settings } from './store.js';
+import { custom, progress, saveProgress, saveSettings, settings } from './store.js';
 import { goalMetToday, localDay, reachGoal, settle } from './streak.js';
 import { renderRewards } from './views/rewards.js';
 import { renderSettings } from './views/settings.js';
@@ -174,7 +174,7 @@ const feed = new Feed(view('feed'), {
     document.getElementById('level').animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 320 });
   },
   onFlip: () => sound.flip(),
-  placeName,
+  placeName: (card) => (settings.section === 'all' && sectionName(card) ? `${sectionName(card)} · ${placeName(card)}` : placeName(card)),
   wordMode: () => settings.words,
   special: (item) => (item.kind === 'test' ? testCard() : chestCard(item)),
 });
@@ -196,12 +196,33 @@ const testCard = () => [
   el('a', { class: 'btn', href: '#test' }, progress.tests.ready ? 'Take the test' : 'See your result'),
   el('p', { class: 'hint' }, progress.tests.ready ? 'Or swipe up. It waits for you in Rewards.' : 'Swipe up to keep going')];
 
+// The row above the cards: everything, or one section at a time.
+function drawSections() {
+  const list = sections();
+  if (!list.some((s) => s.id === settings.section)) settings.section = 'all'; // it was switched off or deleted
+  const bar = document.getElementById('sections');
+  bar.hidden = list.length < 2;
+  bar.replaceChildren(...[{ id: 'all', name: 'All' }, ...list].map(({ id, name }) => el('button', {
+    type: 'button', 'data-section': id, 'aria-pressed': String(id === settings.section),
+    onclick: () => {
+      if (id === settings.section) return;
+      settings.section = id;
+      saveSettings();
+      showFeed();
+      bar.querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    },
+  }, el('span', {}, name))));
+  const picked = bar.querySelector('[aria-pressed=true]');
+  bar.scrollLeft = picked.offsetLeft - (bar.clientWidth - picked.offsetWidth) / 2;
+}
+
 // Rebuild the feed only if what it draws from has changed.
 function showFeed() {
-  const key = JSON.stringify([settings.off, settings.words, custom.cards]);
+  drawSections();
+  const key = JSON.stringify([settings.section, settings.off, settings.words, custom.cards]);
   if (key === poolKey) return feed.show();
   poolKey = key;
-  pool = activeCards();
+  pool = sectionCards(settings.section);
   recent = [...progress.recent];
   feed.start(progress.pos + 1);
 }
@@ -254,6 +275,7 @@ function applyTheme() {
 function route() {
   const page = { '#rewards': 'rewards', '#test': 'test', '#topics': 'topics', '#stats': 'stats', '#settings': 'settings' }[location.hash] ?? 'feed';
   for (const name of ['feed', ...Object.keys(pages)]) view(name).hidden = name !== page;
+  document.getElementById('sections').hidden = page !== 'feed'; // showFeed decides the rest
   const tab = page === 'test' ? 'rewards' : page;
   for (const a of document.querySelectorAll('.tabs a')) {
     if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page');

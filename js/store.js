@@ -11,6 +11,7 @@ export const defaultSettings = () => ({
   sound: true,
   theme: 'dark',     // dark | light
   skin: 'prism',     // card colours, see SKINS in game.js
+  section: 'all',    // what the feed shows: all, or one topic id
   off: [],           // subtopic ids switched off (new topics therefore start on)
 });
 

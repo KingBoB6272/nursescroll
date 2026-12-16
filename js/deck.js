@@ -17,6 +17,15 @@ export function activeCards() {
   return allCards().filter((c) => !off.has(c.subtopic));
 }
 
+// The sections you can pick above the feed: every topic with at least one card switched on.
+export function sections() {
+  const on = new Set(activeCards().map((c) => c.topic));
+  return [...deck.topics, { id: 'custom', name: 'Mine' }].filter((t) => on.has(t.id)).map(({ id, name }) => ({ id, name }));
+}
+
+export const sectionCards = (id) => activeCards().filter((c) => id === 'all' || c.topic === id);
+export const sectionName = (card) => deck.topics.find((t) => t.id === card.topic)?.name;
+
 // [{id, name, subtopics: [{id, name, count}]}]
 export function allTopics() {
   const counts = new Map();

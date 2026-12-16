@@ -3,7 +3,7 @@
 // Add any new file the app needs to this list.
 // Change the number whenever you publish, so phones switch to the new version all at once.
 // StudyScroll shares this web address, so the two must never use the same cache name.
-const CACHE = 'nursescroll-v1';
+const CACHE = 'nursescroll-v2';
 const FILES = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'data/cards.json',
   'js/app.js', 'js/celebrate.js', 'js/chest.js', 'js/deck.js', 'js/dom.js', 'js/exam.js', 'js/feed.js', 'js/game.js', 'js/import.js', 'js/match.js', 'js/pals.js', 'js/question.js',
